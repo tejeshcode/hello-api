@@ -1,5 +1,6 @@
 package com.skill.hello_api;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,15 +26,15 @@ public class TaskController {
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<Task> create(@RequestBody Task input){
+    public ResponseEntity<Task> create(@Valid @RequestBody TaskRequest input){
 
-        Task saved = service.create(input);
+        Task saved = service.create(new Task(null, input.title(), input.done()));
         return ResponseEntity.created(URI.create("/tasks/" +saved.id())).body(saved);
     }
 
     @PutMapping("/tasks/{id}")
-    public ResponseEntity<Task> update(@PathVariable int id,@RequestBody Task input){
-        return service.update(id,input).map(ResponseEntity::ok)
+    public ResponseEntity<Task> update(@PathVariable int id,@Valid @RequestBody TaskRequest input){
+        return service.update(id,new Task(null, input.title(), input.done())).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
